@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-10-28T08:00:15Z",
+    "username": "emma.watson",
+    "source_ip": "10.0.2.14",
+    "event_type": "LOGIN",
+    "outcome": "SUCCESS",
+    "details": "Workstation unlock via Kerberos"
+  },
+  {
+    "timestamp": "2026-10-28T08:05:22Z",
+    "username": "liam.miller",
+    "source_ip": "10.0.2.19",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Typo in password on first try"
+  },
+  {
+    "timestamp": "2026-10-28T08:06:10Z",
+    "username": "liam.miller",
+    "source_ip": "10.0.2.19",
+    "event_type": "LOGIN",
+    "outcome": "SUCCESS",
+    "details": "Correct password entered on second try"
+  },
+  {
+    "timestamp": "2026-10-28T08:15:30Z",
+    "username": "noah.davis",
+    "source_ip": "10.0.2.25",
+    "event_type": "LOGIN",
+    "outcome": "SUCCESS",
+    "details": "SSH key authentication to dev server"
+  },
+  {
+    "timestamp": "2026-10-28T08:30:00Z",
+    "username": "olivia.martinez",
+    "source_ip": "10.0.2.33",
+    "event_type": "FILE_ACCESS",
+    "outcome": "SUCCESS",
+    "details": "Accessed shared project documentation folder"
+  },
+  {
+    "timestamp": "2026-10-28T08:45:12Z",
+    "username": "ava.taylor",
+    "source_ip": "10.0.2.40",
+    "event_type": "LOGIN",
+    "outcome": "SUCCESS",
+    "details": "Web portal SSO authentication"
+  }
+]

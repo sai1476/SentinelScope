@@ -1,0 +1,4 @@
+timestamp,username,source_ip,event_type,outcome,details
+2026-10-28 16:30:10,contractor_temp,192.168.10.15,LOGIN,SUCCESS,VPN session established from branch office
+2026-10-28 16:35:42,contractor_temp,192.168.10.15,PRIVILEGE_ESCALATION,SUCCESS,User added account to 'Global Administrators' Azure AD role
+2026-10-28 16:36:15,contractor_temp,192.168.10.15,SECURITY_POLICY_MODIFIED,SUCCESS,Disabled MFA enforcement policy on admin tier

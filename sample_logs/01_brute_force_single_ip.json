@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-10-28T14:00:10Z",
+    "username": "finance_ops",
+    "source_ip": "198.51.100.44",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Invalid password attempt (Attempt 1)"
+  },
+  {
+    "timestamp": "2026-10-28T14:01:05Z",
+    "username": "accounting_lead",
+    "source_ip": "198.51.100.44",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Invalid password attempt (Attempt 2)"
+  },
+  {
+    "timestamp": "2026-10-28T14:02:15Z",
+    "username": "billing_admin",
+    "source_ip": "198.51.100.44",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Invalid password attempt (Attempt 3)"
+  },
+  {
+    "timestamp": "2026-10-28T14:03:00Z",
+    "username": "payroll_service",
+    "source_ip": "198.51.100.44",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Invalid credential attempt (Attempt 4)"
+  },
+  {
+    "timestamp": "2026-10-28T14:03:45Z",
+    "username": "ops_analyst",
+    "source_ip": "198.51.100.44",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Invalid password attempt (Attempt 5)"
+  },
+  {
+    "timestamp": "2026-10-28T14:04:30Z",
+    "username": "audit_sec",
+    "source_ip": "198.51.100.44",
+    "event_type": "LOGIN",
+    "outcome": "FAILURE",
+    "details": "Invalid password attempt (Attempt 6)"
+  }
+]

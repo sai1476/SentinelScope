@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Log Forensics &bull; SentinelScope{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+  <div>
+    <h1 style="font-size: 20px; font-weight: 700; color: #ffffff;">Normalized Security Log Repository</h1>
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+      Query raw and standardized events across all ingested batches for digital forensics and threat hunting.
+    </div>
+  </div>
+</div>
+
+<!-- Log Filter Form -->
+<div class="filter-bar">
+  <form method="GET" action="{{ url_for('main.view_logs') }}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+    <div class="filter-group">
+      <label for="outcome">Outcome:</label>
+      <select name="outcome" id="outcome" onchange="this.form.submit()">
+        <option value="ALL" {% if outcome == 'ALL' %}selected{% endif %}>All Outcomes</option>
+        <option value="SUCCESS" {% if outcome == 'SUCCESS' %}selected{% endif %}>SUCCESS</option>
+        <option value="FAILURE" {% if outcome == 'FAILURE' %}selected{% endif %}>FAILURE</option>
+        <option value="INFO" {% if outcome == 'INFO' %}selected{% endif %}>INFO</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="limit">Limit:</label>
+      <select name="limit" id="limit" onchange="this.form.submit()">
+        <option value="50" {% if limit == 50 %}selected{% endif %}>50 records</option>
+        <option value="150" {% if limit == 150 %}selected{% endif %}>150 records</option>
+        <option value="300" {% if limit == 300 %}selected{% endif %}>300 records</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <input type="text" name="q" placeholder="Search user, IP, action..." value="{{ search }}">
+      <button type="submit" class="btn-secondary" style="padding: 7px 12px;">Search Logs</button>
+      {% if outcome != 'ALL' or search %}
+        <a href="{{ url_for('main.view_logs') }}" class="btn-secondary" style="padding: 7px 12px; color: #fca5a5;">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Logs Table -->
+<div class="table-container">
+  <table class="soc-table">
+    <thead>
+      <tr>
+        <th style="width: 50px;">#</th>
+        <th>Timestamp (UTC)</th>
+        <th>User</th>
+        <th>Source IP</th>
+        <th>Event Type</th>
+        <th>Outcome</th>
+        <th>Details</th>
+        <th>Batch ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if logs %}
+        {% for log in logs %}
+          <tr>
+            <td class="mono-cell" style="color: var(--text-dim);">{{ log.id }}</td>
+            <td class="mono-cell" style="font-size: 11px;">{{ log.timestamp }}</td>
+            <td class="mono-cell" style="color: #38bdf8;"><strong>{{ log.username }}</strong></td>
+            <td class="mono-cell">{{ log.source_ip }}</td>
+            <td><span style="font-size: 11px; background: var(--bg-card); padding: 2px 6px; border-radius: 4px;">{{ log.event_type }}</span></td>
+            <td><span class="outcome-{{ log.outcome|lower }}">{{ log.outcome }}</span></td>
+            <td style="font-size: 12px; color: #cbd5e1;">{{ log.details }}</td>
+            <td class="mono-cell" style="font-size: 11px; color: var(--text-dim);">{{ log.batch_id }}</td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            No logs found matching query.
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

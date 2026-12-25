@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SentinelScope &bull; Mini-SOC Security Detection{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="navbar">
+      <a href="{{ url_for('main.index') }}" class="nav-brand">
+        <div class="brand-icon">&#x1F6E1;</div>
+        <div>
+          <div class="brand-title">SentinelScope</div>
+        </div>
+        <span class="brand-tag">SOC LAB v1.0</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('main.view_logs') }}" class="nav-link {% if request.endpoint == 'main.view_logs' %}active{% endif %}">Log Forensics</a>
+        <a href="{{ url_for('main.manage_rules') }}" class="nav-link {% if request.endpoint == 'main.manage_rules' %}active{% endif %}">Detection Rules</a>
+        <a href="{{ url_for('main.export_html') }}" target="_blank" class="nav-link">Incident Report</a>
+        <a href="{{ url_for('main.export_csv') }}" class="nav-link">Export CSV</a>
+
+        <form action="{{ url_for('main.reset') }}" method="POST" onsubmit="return confirmReset();" style="display: inline;">
+          <button type="submit" class="btn-reset-nav" title="Reset all alerts and logs for clean demonstration">Reset Lab</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="flash-container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div>
+      <strong>SentinelScope</strong> &bull; Security Log Detection & Incident Investigation &bull; Built with Flask, SQLite, and pytest.
+    </div>
+    <div style="margin-top: 4px; font-size: 11px;">
+      Educational mini-SOC portfolio project. Designed for technical interview demonstrations & local forensic analysis.
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

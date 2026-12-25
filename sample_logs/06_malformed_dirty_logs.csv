@@ -1,0 +1,7 @@
+timestamp,username,source_ip,event_type,outcome,details
+2026-10-28 10:00:00,test.user,192.168.1.50,LOGIN,SUCCESS,Normal valid record
+NOT_A_VALID_DATE,test.user,192.168.1.50,LOGIN,SUCCESS,Date parsing failure fallback
+
+,corrupted_user,,LOGIN,FAILURE,Missing timestamp and source IP
+2026-10-28 10:05:00,,,LOGIN,FAILURE,Missing username and source IP
+2026-10-28 10:06:00,clean.admin,192.168.1.99,LOGIN,SUCCESS,Valid record after malformed rows

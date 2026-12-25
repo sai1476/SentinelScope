@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Incident Investigation #{{ alert.id }} &bull; SentinelScope{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 16px;">
+  <a href="{{ url_for('main.index') }}" class="btn-secondary" style="font-size: 12px;">&larr; Back to Alerts Dashboard</a>
+</div>
+
+<div class="detail-grid">
+  <!-- Left Column: Incident Details & Evidence -->
+  <div>
+    <div class="panel" style="margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <span class="badge badge-{{ alert.severity|lower }}">{{ alert.severity }}</span>
+            <span class="badge badge-{{ alert.status|lower }}">{{ alert.status }}</span>
+            <span style="font-family: var(--font-mono); color: var(--text-dim);">#{{ alert.id }}</span>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 700; color: #ffffff;">{{ alert.rule_name }}</h2>
+          <div style="font-size: 12px; font-family: var(--font-mono); color: var(--accent-cyan);">{{ alert.rule_id }}</div>
+        </div>
+        <div style="text-align: right; font-size: 12px; color: var(--text-muted);">
+          <div>Detected: <code style="color: #ffffff;">{{ alert.timestamp }}</code></div>
+          <div style="margin-top: 4px;">Resolution: <strong>{{ alert.resolution or 'Unresolved' }}</strong></div>
+        </div>
+      </div>
+
+      <!-- Explainable Alert Reasoning Box -->
+      <div class="callout-box">
+        <strong style="color: #38bdf8; display: block; margin-bottom: 4px;">Detection Reasoning (Explainable Alert)</strong>
+        <p style="font-size: 13px; line-height: 1.5;">{{ alert.explanation }}</p>
+      </div>
+
+      <!-- SOC Remediation Checklist -->
+      <div class="callout-box remediation">
+        <strong style="color: #34d399; display: block; margin-bottom: 4px;">Recommended Next Steps (SOC Playbook)</strong>
+        <p style="font-size: 13px; white-space: pre-line; line-height: 1.6;">{{ alert.recommended_steps }}</p>
+      </div>
+
+      <!-- Forensic Evidence Timeline Table -->
+      <h3 style="font-size: 14px; font-weight: 600; margin-top: 24px; margin-bottom: 10px; color: #ffffff;">
+        Supporting Evidence Log Events ({{ alert.evidence|length }})
+      </h3>
+      <div class="table-container" style="margin-bottom: 0;">
+        <table class="soc-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Source IP</th>
+              <th>Event Type</th>
+              <th>Outcome</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ev in alert.evidence %}
+              <tr>
+                <td class="mono-cell" style="font-size: 11px;">{{ ev.timestamp }}</td>
+                <td class="mono-cell" style="color: #38bdf8;"><strong>{{ ev.username }}</strong></td>
+                <td class="mono-cell">{{ ev.source_ip }}</td>
+                <td><span style="font-size: 11px; background: var(--bg-card); padding: 2px 6px; border-radius: 4px;">{{ ev.event_type }}</span></td>
+                <td>
+                  <span class="outcome-{{ ev.outcome|lower }}">{{ ev.outcome }}</span>
+                </td>
+                <td style="font-size: 12px; color: var(--text-muted);">{{ ev.details }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-dim); padding: 20px;">No individual evidence records recorded.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Case Management & Notes -->
+  <div>
+    <!-- Status Triage Panel -->
+    <div class="panel" style="margin-bottom: 20px;">
+      <div class="panel-title">
+        <span>&#x1F4CB;</span> Incident Case Triage
+      </div>
+      <form action="{{ url_for('main.update_status', alert_id=alert.id) }}" method="POST">
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Case Status:</label>
+          <select name="status" style="width: 100%;">
+            <option value="NEW" {% if alert.status == 'NEW' %}selected{% endif %}>NEW</option>
+            <option value="INVESTIGATING" {% if alert.status == 'INVESTIGATING' %}selected{% endif %}>INVESTIGATING</option>
+            <option value="CLOSED" {% if alert.status == 'CLOSED' %}selected{% endif %}>CLOSED</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Resolution Disposition:</label>
+          <select name="resolution" style="width: 100%;">
+            <option value="Unresolved" {% if alert.resolution == 'Unresolved' %}selected{% endif %}>Unresolved</option>
+            <option value="True Positive - Malicious" {% if alert.resolution == 'True Positive - Malicious' %}selected{% endif %}>True Positive - Malicious</option>
+            <option value="True Positive - Authorized Testing" {% if alert.resolution == 'True Positive - Authorized Testing' %}selected{% endif %}>True Positive - Authorized Testing</option>
+            <option value="False Positive - Benign User Mistake" {% if alert.resolution == 'False Positive - Benign User Mistake' %}selected{% endif %}>False Positive - Benign User Mistake</option>
+            <option value="Benign Anomaly" {% if alert.resolution == 'Benign Anomaly' %}selected{% endif %}>Benign Anomaly</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Status Transition Note:</label>
+          <textarea name="note" rows="3" placeholder="Add rationale for status change..." style="width: 100%;"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Update Incident Status</button>
+      </form>
+    </div>
+
+    <!-- Analyst Investigation Notes -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>&#x1F4DD;</span> Analyst Notes History
+      </div>
+
+      <form action="{{ url_for('main.add_note', alert_id=alert.id) }}" method="POST" style="margin-bottom: 16px;">
+        <div style="margin-bottom: 10px;">
+          <input type="text" name="author" value="SOC Analyst (Tier 1)" style="width: 100%; font-size: 12px; margin-bottom: 6px;" placeholder="Analyst Identity">
+          <textarea name="note" rows="3" placeholder="Record investigation findings, forensic notes, or external ticket ID..." required style="width: 100%;"></textarea>
+        </div>
+        <button type="submit" class="btn-secondary" style="width: 100%; font-size: 12px;">Append Case Note</button>
+      </form>
+
+      <div class="notes-timeline">
+        {% for note in alert.notes %}
+          <div class="note-bubble">
+            <div class="note-meta">
+              <strong>{{ note.author }}</strong>
+              <span class="mono-cell" style="font-size: 10px;">{{ note.created_at }}</span>
+            </div>
+            <div style="font-size: 12px; color: #e2e8f0; white-space: pre-wrap;">{{ note.note }}</div>
+          </div>
+        {% else %}
+          <div style="font-size: 12px; color: var(--text-dim); text-align: center; padding: 12px;">
+            No case notes recorded yet.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

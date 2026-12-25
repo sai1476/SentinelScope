@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}SentinelScope &bull; SOC Incident Dashboard{% endblock %}
+
+{% block content %}
+<!-- Top KPI Summary Cards -->
+<div class="kpi-row">
+  <div class="kpi-card kpi-new">
+    <div class="kpi-label">Active Alerts</div>
+    <div class="kpi-val">{{ metrics.total_alerts }}</div>
+  </div>
+  <div class="kpi-card kpi-critical">
+    <div class="kpi-label">Critical Severity</div>
+    <div class="kpi-val">{{ metrics.critical_alerts }}</div>
+  </div>
+  <div class="kpi-card kpi-high">
+    <div class="kpi-label">High Severity</div>
+    <div class="kpi-val">{{ metrics.high_alerts }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">In Triage / Investigating</div>
+    <div class="kpi-val">{{ metrics.investigating_alerts }}</div>
+  </div>
+  <div class="kpi-card kpi-closed">
+    <div class="kpi-label">Closed Incidents</div>
+    <div class="kpi-val">{{ metrics.closed_alerts }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Normalized Events</div>
+    <div class="kpi-val">{{ metrics.total_logs }}</div>
+  </div>
+</div>
+
+<!-- Ingestion and 1-Click Demo Scenarios -->
+<div class="ingest-grid">
+  <!-- Manual Upload Panel -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>&#x1F4E5;</span> Ingest Security Logs (CSV or JSON)
+    </div>
+    <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 14px;">
+      Upload audit logs, web server auth logs, or SIEM extracts. The normalizer automatically standardizes timestamps, accounts, IPs, and outcomes.
+    </p>
+    <form action="{{ url_for('main.upload') }}" method="POST" enctype="multipart/form-data" class="upload-box">
+      <div class="file-input-wrapper">
+        <input type="file" name="log_file" accept=".csv,.json,.jsonl,.ndjson,.log" required>
+        <button type="submit" class="btn-primary">Ingest &amp; Detect</button>
+      </div>
+    </form>
+    <div style="margin-top: 10px; font-size: 11px; color: var(--text-dim);">
+      Supported: Standard CSV (comma/semicolon) &bull; JSON Array &bull; JSON-Lines (NDJSON).
+    </div>
+  </div>
+
+  <!-- 1-Click Demo Scenarios for 5-minute interview demo -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>&#x26A1;</span> 1-Click Synthetic Demo Scenarios
+    </div>
+    <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 12px;">
+      Load pre-built synthetic attack datasets to demonstrate detection capabilities during technical interviews:
+    </p>
+    <div class="demo-pills">
+      <form action="{{ url_for('main.upload') }}" method="POST" style="margin: 0;">
+        <input type="hidden" name="sample_file" value="01_brute_force_single_ip.json">
+        <div class="demo-row">
+          <div>
+            <div class="demo-name">1. Multi-Target Password Spray</div>
+            <div class="demo-desc">Single external IP spraying failed logins across multiple user accounts</div>
+          </div>
+          <button type="submit" class="btn-secondary" style="font-size: 11px;">Load Sample</button>
+        </div>
+      </form>
+
+      <form action="{{ url_for('main.upload') }}" method="POST" style="margin: 0;">
+        <input type="hidden" name="sample_file" value="02_credential_stuffing_compromise.csv">
+        <div class="demo-row">
+          <div>
+            <div class="demo-name">2. Credential Stuffing &amp; Compromise</div>
+            <div class="demo-desc">Burst of failed logins followed immediately by successful account takeover</div>
+          </div>
+          <button type="submit" class="btn-secondary" style="font-size: 11px;">Load Sample</button>
+        </div>
+      </form>
+
+      <form action="{{ url_for('main.upload') }}" method="POST" style="margin: 0;">
+        <input type="hidden" name="sample_file" value="04_suspicious_privilege_escalation.csv">
+        <div class="demo-row">
+          <div>
+            <div class="demo-name">3. Suspicious Privilege Escalation</div>
+            <div class="demo-desc">Standard user performing unauthorized administrative domain elevation</div>
+          </div>
+          <button type="submit" class="btn-secondary" style="font-size: 11px;">Load Sample</button>
+        </div>
+      </form>
+
+      <form action="{{ url_for('main.upload') }}" method="POST" style="margin: 0;">
+        <input type="hidden" name="sample_file" value="05_benign_normal_traffic.json">
+        <div class="demo-row">
+          <div>
+            <div class="demo-name">4. Benign Traffic Baseline</div>
+            <div class="demo-desc">Normal everyday employee authentications (verifies zero false alerts)</div>
+          </div>
+          <button type="submit" class="btn-secondary" style="font-size: 11px;">Load Sample</button>
+        </div>
+      </form>
+
+      <form action="{{ url_for('main.upload') }}" method="POST" style="margin: 0;">
+        <input type="hidden" name="sample_file" value="06_malformed_dirty_logs.csv">
+        <div class="demo-row">
+          <div>
+            <div class="demo-name">5. Dirty / Malformed Input Logs</div>
+            <div class="demo-desc">Tests resilient ingestion: missing fields, corrupt dates, unmapped headers</div>
+          </div>
+          <button type="submit" class="btn-secondary" style="font-size: 11px;">Load Sample</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Filter & Search Toolbar -->
+<div class="filter-bar">
+  <form method="GET" action="{{ url_for('main.index') }}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+    <div class="filter-group">
+      <label for="status">Status:</label>
+      <select name="status" id="status" onchange="this.form.submit()">
+        <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All Statuses</option>
+        <option value="NEW" {% if status_filter == 'NEW' %}selected{% endif %}>New</option>
+        <option value="INVESTIGATING" {% if status_filter == 'INVESTIGATING' %}selected{% endif %}>Investigating</option>
+        <option value="CLOSED" {% if status_filter == 'CLOSED' %}selected{% endif %}>Closed</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="severity">Severity:</label>
+      <select name="severity" id="severity" onchange="this.form.submit()">
+        <option value="ALL" {% if severity_filter == 'ALL' %}selected{% endif %}>All Severities</option>
+        <option value="CRITICAL" {% if severity_filter == 'CRITICAL' %}selected{% endif %}>Critical</option>
+        <option value="HIGH" {% if severity_filter == 'HIGH' %}selected{% endif %}>High</option>
+        <option value="MEDIUM" {% if severity_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+        <option value="LOW" {% if severity_filter == 'LOW' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="rule">Rule:</label>
+      <select name="rule" id="rule" onchange="this.form.submit()">
+        <option value="ALL">All Detection Rules</option>
+        {% for r in rules %}
+          <option value="{{ r.rule_id }}" {% if rule_filter == r.rule_id %}selected{% endif %}>
+            {{ r.rule_id }} - {{ r.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <input type="text" name="q" placeholder="Filter by user, IP, text..." value="{{ search_query }}">
+      <button type="submit" class="btn-secondary" style="padding: 7px 12px;">Filter</button>
+      {% if status_filter != 'ALL' or severity_filter != 'ALL' or rule_filter != 'ALL' or search_query %}
+        <a href="{{ url_for('main.index') }}" class="btn-secondary" style="padding: 7px 12px; color: #fca5a5;">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div>
+    <input type="text" id="tableSearchInput" placeholder="Quick live search..." style="width: 200px;">
+  </div>
+</div>
+
+<!-- Security Alerts Table -->
+<div class="table-container">
+  <table class="soc-table" id="alertsTable">
+    <thead>
+      <tr>
+        <th style="width: 60px;">ID</th>
+        <th style="width: 100px;">Severity</th>
+        <th>Detection Rule</th>
+        <th>Target Account</th>
+        <th>Source IP</th>
+        <th>Trigger Timestamp</th>
+        <th style="width: 150px;">Status</th>
+        <th>Resolution</th>
+        <th style="text-align: right;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if alerts %}
+        {% for a in alerts %}
+          <tr>
+            <td class="mono-cell"><strong>#{{ a.id }}</strong></td>
+            <td>
+              <span class="badge badge-{{ a.severity|lower }}">{{ a.severity }}</span>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #ffffff;">{{ a.rule_name }}</div>
+              <div style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono);">{{ a.rule_id }}</div>
+            </td>
+            <td>
+              <span class="mono-cell" style="color: #38bdf8;">{{ a.username }}</span>
+            </td>
+            <td class="mono-cell">{{ a.source_ip }}</td>
+            <td class="mono-cell" style="font-size: 11px; color: var(--text-muted);">{{ a.timestamp }}</td>
+            <td>
+              <select class="quick-status-select" data-alert-id="{{ a.id }}" data-original-value="{{ a.status }}" style="font-size: 12px; padding: 4px 8px;">
+                <option value="NEW" {% if a.status == 'NEW' %}selected{% endif %}>New</option>
+                <option value="INVESTIGATING" {% if a.status == 'INVESTIGATING' %}selected{% endif %}>Investigating</option>
+                <option value="CLOSED" {% if a.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+              </select>
+            </td>
+            <td style="font-size: 12px; color: var(--text-muted);">
+              {{ a.resolution or 'Unresolved' }}
+            </td>
+            <td style="text-align: right;">
+              <a href="{{ url_for('main.alert_detail', alert_id=a.id) }}" class="btn-secondary" style="font-size: 12px; padding: 4px 10px;">
+                Investigate &rarr;
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <div>No alerts matching the selected criteria.</div>
+            <div style="font-size: 12px; margin-top: 6px; color: var(--text-dim);">
+              Ingest a log file above or click one of the 1-Click Demo Scenarios to simulate security incidents.
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

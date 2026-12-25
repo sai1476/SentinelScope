@@ -1,0 +1,50 @@
+[
+  {
+    "time": "2026-10-28T09:00:00Z",
+    "account": "domain_admin",
+    "src_ip": "10.0.1.55",
+    "action": "AUTHENTICATION",
+    "status": "denied",
+    "message": "Kerberos pre-auth failed - bad secret"
+  },
+  {
+    "time": "2026-10-28T09:01:10Z",
+    "account": "domain_admin",
+    "src_ip": "10.0.1.55",
+    "action": "AUTHENTICATION",
+    "status": "denied",
+    "message": "Kerberos pre-auth failed - bad secret"
+  },
+  {
+    "time": "2026-10-28T09:02:20Z",
+    "account": "domain_admin",
+    "src_ip": "10.0.1.55",
+    "action": "AUTHENTICATION",
+    "status": "denied",
+    "message": "Kerberos pre-auth failed - bad secret"
+  },
+  {
+    "time": "2026-10-28T09:03:30Z",
+    "account": "domain_admin",
+    "src_ip": "10.0.1.55",
+    "action": "AUTHENTICATION",
+    "status": "denied",
+    "message": "Kerberos pre-auth failed - bad secret"
+  },
+  {
+    "time": "2026-10-28T09:04:40Z",
+    "account": "domain_admin",
+    "src_ip": "10.0.1.55",
+    "action": "AUTHENTICATION",
+    "status": "denied",
+    "message": "Kerberos pre-auth failed - bad secret"
+  },
+  {
+    "time": "2026-10-28T09:05:50Z",
+    "account": "domain_admin",
+    "src_ip": "10.0.1.55",
+    "action": "AUTHENTICATION",
+    "status": "denied",
+    "message": "Account threshold reached - locked"
+  }
+]
